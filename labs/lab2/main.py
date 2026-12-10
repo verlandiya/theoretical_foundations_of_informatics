@@ -1,14 +1,17 @@
 def participant_dict(line):
     if len(line) == 6:
         num, name, group, ex1, ex2, ex3 = line
-        participant = {
-            'num': int(num.strip()),
-            'name': name.strip(),
-            'group': group.strip(),
-            'ex1': int(ex1.strip()),
-            'ex2': int(ex2.strip()),
-            'ex3': int(ex3.strip())}
-        return participant
+        try:
+            participant = {
+                'num': int(num.strip()),
+                'name': name.strip(),
+                'group': group.strip(),
+                'ex1': int(ex1.strip()),
+                'ex2': int(ex2.strip()),
+                'ex3': int(ex3.strip())}
+            return participant
+        except ValueError:
+            return 'ошибка типа данных'
     else:
         return {}
 
@@ -25,10 +28,14 @@ def participant_category(score):
 
 
 participants = []
-with open('input.txt', 'r', encoding='utf-8') as file:
-    for line in file:
-        line = line.split(';')
-        participants.append(participant_dict(line))
+try:
+    with open('labs/lab2/input.txt', 'r', encoding='utf-8') as file:
+        for line in file:
+            line = line.split(';')
+            participants.append(participant_dict(line))
+except FileNotFoundError:
+    print('Файл input.txt не найден')
+    exit()
 
 
 line_index = 0
@@ -40,10 +47,9 @@ for participant in participants:
     line_index += 1
     flag = True
 
-    if participant != {}:
+    if participant != {} and participant!='ошибка типа данных':
         values = participant.values()
         num, name, group, ex1, ex2, ex3 = values
-
         if num <= 0 or num.is_integer() == False:
             print(f'Строка {line_index}: номер участника должен быть положительным целым числом')
             flag = False
@@ -64,8 +70,12 @@ for participant in participants:
             flag = False
         else:
             nums_list.append(num)
-    else:
+            
+    elif participant=={}:
         print(f'Строка {line_index}: строка должна содержать шесть полей')
+        flag = False
+    else:
+        print(f'Строка {line_index}: строка содержит неверный тип данных')
         flag = False
 
     if flag:
